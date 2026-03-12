@@ -1,0 +1,84 @@
+services:
+  bridge_eth0:
+    image: ros_bridge_img:rs
+    container_name: bridge_eth0
+    network_mode: host
+    ipc: host
+    restart: "no"
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///bridge_cfg/cyclon_eth0.xml
+      - ROS_DOMAIN_ID=0
+      # eth: PUB=eth2wlan bind, SUB=wlan2eth connect
+      - ZMQ_PUB=ipc:///bridge_ipc/eth2wlan.sock
+      - ZMQ_SUB=ipc:///bridge_ipc/wlan2eth.sock
+      - PYTHONPATH=/workspace/src
+    volumes:
+      - ./cfg:/bridge_cfg:ro
+      - ./ipc:/bridge_ipc
+      - ./src:/workspace/src:rw
+      - ./logs:/workspace/logs:rw
+    working_dir: /workspace
+    command: >
+      bash -lc "
+        set -e;
+        source /opt/ros/humble/setup.bash;
+        source /home/unitree_ros2/setup.sh;
+        exec python3 -m ros_zmq_bridge.main --side eth --config /bridge_cfg/bridge.yaml
+      "
+
+  bridge_wlan0:
+    image: ros_bridge_img:rs
+    container_name: bridge_wlan0
+    network_mode: host
+    ipc: host
+    restart: "no"
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///bridge_cfg/cyclon_wlan0.xml
+      - ROS_DOMAIN_ID=6
+      # wlan: PUB=wlan2eth bind, SUB=eth2wlan connect
+      - ZMQ_PUB=ipc:///bridge_ipc/wlan2eth.sock
+      - ZMQ_SUB=ipc:///bridge_ipc/eth2wlan.sock
+      - PYTHONPATH=/workspace/src
+    volumes:
+      - ./cfg:/bridge_cfg:ro
+      - ./ipc:/bridge_ipc
+      - ./src:/workspace/src:rw
+      - ./logs:/workspace/logs:rw
+    working_dir: /workspace
+    command: >
+      bash -lc "
+        set -e;
+        source /opt/ros/humble/setup.bash;
+        source /home/unitree_ros2/setup.sh;
+        exec python3 -m ros_zmq_bridge.main --side wlan --config /bridge_cfg/bridge.yaml
+      "
+
+  realsense_wlan_pub:
+    image: ros_bridge_img:rs
+    container_name: realsense_wlan_pub
+    network_mode: host
+    ipc: host
+    restart: "no"
+    privileged: true
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///bridge_cfg/cyclon_wlan0.xml
+      - ROS_DOMAIN_ID=6
+      - PYTHONPATH=/workspace/src
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+      - /dev:/dev
+    volumes:
+      - ./cfg:/bridge_cfg:ro
+      - ./src:/workspace/src:rw
+      - /run/udev:/run/udev:ro
+    working_dir: /workspace
+    command: >
+      bash -lc "
+        set -e;
+        source /opt/ros/humble/setup.bash;
+        source /home/unitree_ros2/setup.sh;
+        exec python3 /workspace/src/image_compress/realsense_image_pub.py --config /bridge_cfg/realsense_pub.yaml
+      "

@@ -1,0 +1,40 @@
+# 哪些话题需要桥、方向是什么、可选节流 max_hz（0=不节流）
+routes:
+  - name: lowstate
+    direction: eth_to_wlan
+    topic: /lowstate
+    type: unitree_go/msg/LowState
+    max_hz: 0
+
+  - name: pointcloud_compressed
+    direction: eth_to_wlan
+    topic: /lidar_compressed
+    type: std_msgs/msg/UInt8MultiArray
+    max_hz: 0
+  
+  - name: firction_predict
+    direction: eth_to_wlan
+    topic: /firction_predict
+    type: std_msgs/msg/Float32
+    max_hz: 0
+
+  - name: cmd_vel_pub
+    direction: eth_to_wlan
+    topic: /cmd_vel
+    type: geometry_msgs/msg/Twist
+    max_hz: 0
+
+  - name: cmd_vel_sub
+    direction: wlan_to_eth
+    topic: /cmd_vel
+    type: geometry_msgs/msg/Twist
+    max_hz: 0
+  
+
+
+
+
+
+
+  
+

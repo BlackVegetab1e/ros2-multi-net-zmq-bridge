@@ -1,0 +1,29 @@
+realsense:
+  enable_color: true
+  enable_depth: true
+
+  # 发布话题名（你要改名字就在这里改）
+  topics:
+    rgb_compressed: /wide_angle/rgb/compressed
+    depth_compressed: /wide_angle/depth/compressed
+    camera_info: /wide_angle/camera_info
+
+  frame_id: wide_angle_camera_front_camera_parent
+
+  # 采集参数（RealSense 原始）
+  input:
+    width: 640
+    height: 480
+    fps: 30
+
+  # 输出缩放
+  output:
+    width: 299
+    height: 224
+
+  # 压缩参数
+  compress:
+    rgb_format: jpeg
+    jpeg_quality: 70      # 1-100
+    depth_format: png
+    png_level: 3          # 0-9（越大越小越慢）
